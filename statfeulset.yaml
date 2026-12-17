@@ -34,7 +34,7 @@ spec:
     spec:
       containers:
         - name: bank-container
-          image: 202823104682.dkr.ecr.us-east-1.amazonaws.com/bloodbank:db
+          image: 2202823104682.dkr.ecr.us-east-1.amazonaws.com/bloodbank:db
           ports:
             - name: mysql
               containerPort: 3306
