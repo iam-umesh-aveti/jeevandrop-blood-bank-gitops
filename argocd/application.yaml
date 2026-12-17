@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/DevOpsCloudZone/manifestfiles.git
+    repoURL: https://github.com/iam-umesh-aveti/jeevandrop-blood-bank-gitops.git
     targetRevision: HEAD
     path: .
   destination:
