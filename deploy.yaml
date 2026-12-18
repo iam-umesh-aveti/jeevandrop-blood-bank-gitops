@@ -17,6 +17,7 @@ spec:
       containers:
         - name: bank-container
           image: 202823104682.dkr.ecr.us-east-1.amazonaws.com/jeevandropbank:app
+          imagePullPolicy: Always
           ports:
             - containerPort: 80
           resources:
