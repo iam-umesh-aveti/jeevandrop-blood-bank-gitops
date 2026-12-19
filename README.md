@@ -102,10 +102,6 @@ Traefik ingress controller (needs Helm):
     helm install traefik traefik/traefik -n traefik --create-namespace
     kubectl -n traefik get svc traefik
 
-The `EXTERNAL-IP` of the Traefik service is the address of your site. It creates an AWS load balancer, which costs money. Remove it with `helm uninstall traefik -n traefik` when you are done.
-
----
-
 
 # Part 2: Argo CD
 
