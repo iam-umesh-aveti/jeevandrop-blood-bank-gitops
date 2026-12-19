@@ -11,7 +11,7 @@ JeevanDrop is a blood donation web app (PHP, Apache, MySQL) running on Kubernete
 
 ## How it fits together
 
-1. Terraform creates the network and the EKS cluster.
+1. Terraform (or eksctl) creates the network and the EKS cluster.
 2. Argo CD runs in the cluster and deploys whatever is in the gitops repo.
 3. Jenkins builds the app image and pushes it to Amazon ECR.
 4. Kubernetes pulls the image from ECR and runs it.
@@ -20,7 +20,7 @@ Placeholders in `<angle brackets>` must be replaced with your own values. Never 
 
 ---
 
-# Part 1: GitOps repo and Terraform (EKS cluster)
+# Part 1: GitOps repo and EKS cluster
 
 All commands run on an admin machine or server with the AWS CLI configured (an IAM role is best).
 
@@ -32,44 +32,42 @@ All commands run on an admin machine or server with the AWS CLI configured (an I
 Layout of the repo:
 
     argocd/application.yaml   the Argo CD application
-    terraform/                EKS infrastructure
+    terraform/                EKS infrastructure (Terraform files and final_eks.yml)
     *.yaml                    Kubernetes manifests (repo root)
 
 Argo CD only reads the files at the repo root, so it ignores the `terraform/` folder.
 
-## Step 2: Install Terraform and kubectl
+## Step 2: Install the tools
+
+kubectl (always needed):
+
+    curl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    sudo install -m 0755 kubectl /usr/local/bin/kubectl
+    kubectl version --client
+
+Terraform (only for Option 1 in Step 3):
 
     sudo dnf install -y dnf-plugins-core
     sudo dnf config-manager --add-repo https://rpm.releases.hashicorp.com/AmazonLinux/hashicorp.repo
     sudo dnf install -y terraform
-    curl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-    sudo install -m 0755 kubectl /usr/local/bin/kubectl
     terraform -version
-    kubectl version --client
-    
-## Choose ONE way to create the cluster
 
-There are two options in this folder. Use one of them, not both, or you will create two clusters.
+eksctl (only for Option 2 in Step 3):
+
+    curl -sL "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" | tar xz -C /tmp
+    sudo mv /tmp/eksctl /usr/local/bin
+    eksctl version
+
+## Step 3: Create the EKS cluster (choose ONE option)
+
+There are two ways to create the cluster in the `terraform/` folder. Use one of them, not both, or you will create two clusters and pay for both.
+
+    cd terraform
 
 **Option 1: Terraform (the `.tf` files)**
 
-Use `providers.tf`, `variables.tf`, `network.tf`, `security.tf`, `iam.tf`, `eks.tf`, `ebs-csi.tf` and `outputs.tf`:
+Uses `providers.tf`, `variables.tf`, `network.tf`, `security.tf`, `iam.tf`, `eks.tf`, `ebs-csi.tf` and `outputs.tf`.
 
-    terraform init
-    terraform plan
-    terraform apply
-
-**Option 2: eksctl (`final_eks.yml`)**
-
-    eksctl create cluster -f final_eks.yml
-
-Then connect kubectl:
-
-    aws eks update-kubeconfig --name my-eks-cluster --region us-east-1
-
-## Step 3: Create the EKS cluster
-
-    cd terraform
     terraform init
     terraform validate
     terraform plan
@@ -77,10 +75,18 @@ Then connect kubectl:
 
 Type `yes` when asked. It takes about 15 minutes. The EC2 key pair named in `variables.tf` (`nv-key` by default) must already exist.
 
+**Option 2: eksctl (`final_eks.yml`)**
+
+    eksctl create cluster -f final_eks.yml
+
+Check the cluster name and region inside `final_eks.yml` and use the same values in Step 4.
+
 ## Step 4: Connect kubectl to the cluster
 
     aws eks update-kubeconfig --name my-eks-cluster --region us-east-1
     kubectl get nodes
+
+Use your own cluster name if it is different.
 
 ## Step 5: Install cluster add-ons
 
@@ -99,6 +105,7 @@ Traefik ingress controller (needs Helm):
 The `EXTERNAL-IP` of the Traefik service is the address of your site. It creates an AWS load balancer, which costs money. Remove it with `helm uninstall traefik -n traefik` when you are done.
 
 ---
+
 
 # Part 2: Argo CD
 
