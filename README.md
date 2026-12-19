@@ -118,13 +118,29 @@ Click **Connect**. The status should show **Successful**.
 
 The application is named `jeevandrop-bankapplication`, auto-sync is on, and it deploys the manifests in the repo root.
 
-## Step 6: Open the site
+## Step 6: Open the site (through the Ingress)
 
-    kubectl -n traefik get svc traefik
+The site is reached through the Ingress, which sends traffic to the app. Check that it has an address:
 
-Open `http://<EXTERNAL-IP>` in your browser.
+    kubectl -n default get ingress bank-ingress
 
----
+Copy the value in the `ADDRESS` column (an AWS load balancer name ending in `elb.amazonaws.com`) and open it in your browser:
+
+    http://<INGRESS-ADDRESS>
+
+The root address redirects to `/index.html`, the JeevanDrop home page.
+
+### See it in Argo CD
+
+1. Open Argo CD and click the application `jeevandrop-bankapplication`.
+2. In the resource tree, find `bank-ingress` and check that its status is **Healthy**.
+3. Click `bank-ingress` to see its details and its address. The application card and the ingress node can also show a small link icon that opens the site.
+
+If the address column is empty, the ingress controller (Traefik) isn't ready yet. Check it with `kubectl -n traefik get svc traefik`, and wait a few minutes for the load balancer to start.
+
+### Screenshots
+
+Screenshots of the running application are in [docs/JeevanDrop_app_snapshots.pdf](https://github.com/iam-umesh-aveti/jeevandrop-blood-bank-app/blob/main/docs/JeevanDrop_app_snapshots.pdf).
 
 # Part 3: CI server (Jenkins, Docker, Git, SonarQube)
 
