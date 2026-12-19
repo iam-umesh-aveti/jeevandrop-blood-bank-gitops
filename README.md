@@ -46,6 +46,26 @@ Argo CD only reads the files at the repo root, so it ignores the `terraform/` fo
     sudo install -m 0755 kubectl /usr/local/bin/kubectl
     terraform -version
     kubectl version --client
+    
+## Choose ONE way to create the cluster
+
+There are two options in this folder. Use one of them, not both, or you will create two clusters.
+
+**Option 1: Terraform (the `.tf` files)**
+
+Use `providers.tf`, `variables.tf`, `network.tf`, `security.tf`, `iam.tf`, `eks.tf`, `ebs-csi.tf` and `outputs.tf`:
+
+    terraform init
+    terraform plan
+    terraform apply
+
+**Option 2: eksctl (`final_eks.yml`)**
+
+    eksctl create cluster -f final_eks.yml
+
+Then connect kubectl:
+
+    aws eks update-kubeconfig --name my-eks-cluster --region us-east-1
 
 ## Step 3: Create the EKS cluster
 
